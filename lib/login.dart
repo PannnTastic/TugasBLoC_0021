@@ -41,7 +41,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: [
                     Image.asset(
-                      'assets/images/login.png',
+                      'assets/images/login.jpg',
                       height: 200,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
