@@ -21,6 +21,7 @@ class MyApp extends StatelessWidget {
         BlocProvider<OrderBloc>(create: (_) => OrderBloc()),
       ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: 'BLoC State Management App',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
