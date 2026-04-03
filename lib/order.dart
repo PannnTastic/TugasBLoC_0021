@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tugas_bloc/detail_order.dart';
 import 'package:tugas_bloc/mainlayout.dart';
+import 'package:tugas_bloc/order_bloc.dart';
 
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
@@ -14,17 +16,7 @@ class _OrderPageState extends State<OrderPage> {
   final TextEditingController minumanController = TextEditingController();
   final TextEditingController jumlahMakananController = TextEditingController();
   final TextEditingController jumlahMinumanController = TextEditingController();
-  int totalHarga = 0;
   final _formKey = GlobalKey<FormState>();
-
-  void calculateTotalPrice() {
-    int jumlahMakanan = int.tryParse(jumlahMakananController.text) ?? 0;
-    int jumlahMinuman = int.tryParse(jumlahMinumanController.text) ?? 0;
-
-    setState(() {
-      totalHarga = (jumlahMakanan * 32000) + (jumlahMinuman * 5000);
-    });
-  }
 
   @override
   void dispose() {
@@ -210,50 +202,79 @@ class _OrderPageState extends State<OrderPage> {
                     ),
                   ),
                   SizedBox(height: 48),
-
-                  ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        calculateTotalPrice();
+                  BlocListener<OrderBloc, OrderState>(
+                    listener: (context, state) {
+                      if (state is OrderSuccess) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder:
-                                (context) => DetailOrderPage(
-                                  jumlahMakanan: jumlahMakananController.text,
-                                  jumlahMinuman: jumlahMinumanController.text,
-                                  makanan: makananController.text,
-                                  minuman: minumanController.text,
-                                  totalHarga: totalHarga,
-                                ),
+                            builder: (_) => DetailOrderPage(
+                              makanan: state.makanan,
+                              minuman: state.minuman,
+                              jumlahMakanan: state.jumlahMakanan,
+                              jumlahMinuman: state.jumlahMinuman,
+                              totalHarga: state.totalHarga,
+                            ),
                           ),
                         );
                       }
                     },
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      backgroundColor: MainLayout.primaryColor,
-                      foregroundColor: Colors.white,
-                      elevation: 2,
-                      shadowColor: MainLayout.primaryColor.withValues(alpha: 0.5),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.receipt_long_rounded),
-                        SizedBox(width: 8),
-                        Text(
-                          "Place Order",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0,
+                    child: BlocBuilder<OrderBloc, OrderState>(
+                      builder: (context, state) {
+                        final isLoading = state is OrderLoading;
+                        return ElevatedButton(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  if (_formKey.currentState!.validate()) {
+                                    context.read<OrderBloc>().add(
+                                      OrderSubmitted(
+                                        makanan: makananController.text,
+                                        minuman: minumanController.text,
+                                        jumlahMakanan:
+                                            int.tryParse(jumlahMakananController.text) ?? 0,
+                                        jumlahMinuman:
+                                            int.tryParse(jumlahMinumanController.text) ?? 0,
+                                      ),
+                                    );
+                                  }
+                                },
+                          style: ElevatedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            backgroundColor: MainLayout.primaryColor,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            shadowColor: MainLayout.primaryColor.withValues(alpha: 0.5),
                           ),
-                        ),
-                      ],
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.receipt_long_rounded),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      "Place Order",
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        );
+                      },
                     ),
                   ),
                   SizedBox(height: 24),
