@@ -1,10 +1,8 @@
 part of 'auth_bloc.dart';
 
 abstract class AuthState extends Equatable {
-  
-
   @override
-  List<Object> get props => [];
+  List<Object?> get props => [];
 }
 
 class AuthInitial extends AuthState {}
@@ -13,10 +11,10 @@ class AuthLoading extends AuthState {}
 class AuthAuthenticated extends AuthState {
   final String email;
 
-  const AuthAuthenticated({required this.email});
+  AuthAuthenticated({required this.email});
 
   @override
-  List<Object> get props => [email];
+  List<Object?> get props => [email];
 }
 
 class AuthRegistered extends AuthState {}
@@ -28,5 +26,5 @@ class AuthError extends AuthState {
   AuthError({required this.message});
 
   @override
-  List<Object> get props => [message];
+  List<Object?> get props => [message];
 }
